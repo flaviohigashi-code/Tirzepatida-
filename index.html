@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tirzepatida — Checagem de indicação</title>
+<style>
+  :root{
+    --bg: #0f1614;
+    --panel: #161f1c;
+    --panel-2: #1c2724;
+    --line: #2a3a35;
+    --text: #eaf2ee;
+    --muted: #8fa39b;
+    --mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    --ok: #4fd1a5;
+    --ok-dim: #17332a;
+    --warn: #e8b74f;
+    --warn-dim: #332c17;
+    --bad: #e8654f;
+    --bad-dim: #331f17;
+    --neutral: #7a8f88;
+    --neutral-dim: #1e2724;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+  }
+
+  .wrap{
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  header{
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kicker{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ok);
+    margin-bottom: 8px;
+  }
+
+  h1{
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  header p{
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .section-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .row3{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field label{
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input{
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 10px 11px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .field input:focus{
+    border-color: var(--ok);
+  }
+
+  .field .unit{
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  .calc-btn{
+    margin-top: 16px;
+    width: 100%;
+    background: var(--ok);
+    color: #0f1614;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+
+  .calc-btn:hover{
+    background: #63dbb3;
+  }
+
+  .calc-btn:active{
+    transform: scale(0.99);
+  }
+
+  .imc-readout{
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .imc-readout .label{
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .imc-readout .value{
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .imc-readout .value .cls{
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+
+  fieldset{
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .check-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .check{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+
+  .check:hover{
+    border-color: #3a4d47;
+  }
+
+  .check.checked{
+    border-color: var(--ok);
+    background: var(--ok-dim);
+  }
+
+  .check.checked.contra{
+    border-color: var(--bad);
+    background: var(--bad-dim);
+  }
+
+  .check input{
+    margin-top: 2px;
+    accent-color: var(--ok);
+    flex-shrink: 0;
+  }
+
+  .check.contra input{
+    accent-color: var(--bad);
+  }
+
+  .check .txt{
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .check .txt .sub{
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .contra-block{
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+  }
+
+  /* RESULT */
+  .result{
+    border-radius: 10px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    transition: border-color .2s, background .2s;
+  }
+
+  .result .tag{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+
+  .dot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .result h2{
+    margin: 0 0 8px;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .result .desc{
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+  }
+
+  .result .reasons{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .result .reasons li{
+    font-size: 13px;
+    color: var(--text);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .result .reasons li::before{
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+
+  /* state colors */
+  .state-indicado{ border-color: var(--ok); }
+  .state-indicado .tag{ background: var(--ok-dim); color: var(--ok); }
+  .state-indicado .dot{ background: var(--ok); }
+
+  .state-criterio{ border-color: var(--warn); }
+  .state-criterio .tag{ background: var(--warn-dim); color: var(--warn); }
+  .state-criterio .dot{ background: var(--warn); }
+
+  .state-contra{ border-color: var(--bad); }
+  .state-contra .tag{ background: var(--bad-dim); color: var(--bad); }
+  .state-contra .dot{ background: var(--bad); }
+
+  .state-nao{ border-color: var(--line); }
+  .state-nao .tag{ background: var(--neutral-dim); color: var(--neutral); }
+  .state-nao .dot{ background: var(--neutral); }
+
+  footer{
+    margin-top: 24px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  @media (max-width: 480px){
+    .row3{ grid-template-columns: 1fr; }
+    .check-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Suporte à decisão · uso interno</div>
+    <h1>Tirzepatida — checagem rápida de indicação</h1>
+    <p>Baseado em critérios de bula (Anvisa, controle crônico de peso) + sinalizadores de cautela clínica. Não substitui avaliação individualizada.</p>
+  </header>
+
+  <div class="card">
+    <p class="section-label">Dados antropométricos</p>
+    <div class="row3">
+      <div class="field">
+        <label for="peso">Peso</label>
+        <input type="number" id="peso" inputmode="decimal" placeholder="0" min="0" step="0.1">
+        <div class="unit">kg</div>
+      </div>
+      <div class="field">
+        <label for="altura">Altura</label>
+        <input type="text" id="altura" inputmode="decimal" placeholder="1,75 ou 175">
+        <div class="unit">m ou cm</div>
+      </div>
+      <div class="field">
+        <label for="idade">Idade</label>
+        <input type="number" id="idade" inputmode="numeric" placeholder="0" min="0" step="1">
+        <div class="unit">anos</div>
+      </div>
+    </div>
+    <button type="button" id="calcBtn" class="calc-btn">Calcular</button>
+    <div class="imc-readout">
+      <span class="label">IMC calculado</span>
+      <span class="value" id="imcValue">—<span class="cls" id="imcClass"></span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="section-label">Comorbidades relacionadas ao peso</p>
+    <fieldset class="check-grid" id="comorbGroup">
+      <label class="check" data-key="has">
+        <input type="checkbox">
+        <span class="txt">HAS<span class="sub">hipertensão arterial</span></span>
+      </label>
+      <label class="check" data-key="dm2">
+        <input type="checkbox">
+        <span class="txt">DM2<span class="sub">diabetes mellitus tipo 2</span></span>
+      </label>
+      <label class="check" data-key="prediabetes">
+        <input type="checkbox">
+        <span class="txt">Pré-diabetes</span>
+      </label>
+      <label class="check" data-key="dislipidemia">
+        <input type="checkbox">
+        <span class="txt">Dislipidemia</span>
+      </label>
+      <label class="check" data-key="saos">
+        <input type="checkbox">
+        <span class="txt">Apneia obstrutiva do sono</span>
+      </label>
+      <label class="check" data-key="dcv">
+        <input type="checkbox">
+        <span class="txt">Doença cardiovascular</span>
+      </label>
+      <label class="check" data-key="esteatose">
+        <input type="checkbox">
+        <span class="txt">Esteatose hepática<span class="sub">DHGNA/MASLD</span></span>
+      </label>
+    </fieldset>
+
+    <div class="contra-block">
+      <p class="section-label">Contraindicações formais</p>
+      <fieldset class="check-grid" id="contraGroup">
+        <label class="check contra" data-key="alergia">
+          <input type="checkbox">
+          <span class="txt">Alergia grave<span class="sub">anafilaxia/angioedema prévios</span></span>
+        </label>
+        <label class="check contra" data-key="cmt">
+          <input type="checkbox">
+          <span class="txt">Ca. medular de tireoide<span class="sub">pessoal ou familiar</span></span>
+        </label>
+        <label class="check contra" data-key="nem2">
+          <input type="checkbox">
+          <span class="txt">NEM-2</span>
+        </label>
+        <label class="check contra" data-key="gestacao">
+          <input type="checkbox">
+          <span class="txt">Gestação / lactação</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="contra-block">
+      <p class="section-label">Fatores de atenção clínica</p>
+      <fieldset class="check-grid" id="atencaoGroup">
+        <label class="check" data-key="hepatopatiaGrave">
+          <input type="checkbox">
+          <span class="txt">Hepatopatia grave<span class="sub">Child-Pugh C</span></span>
+        </label>
+        <label class="check" data-key="renalAvancada">
+          <input type="checkbox">
+          <span class="txt">Doença renal avançada<span class="sub">TFG &lt;30 ou diálise</span></span>
+        </label>
+        <label class="check" data-key="insulinaSulfo">
+          <input type="checkbox">
+          <span class="txt">Uso de insulina/sulfonilureia<span class="sub">risco de hipoglicemia</span></span>
+        </label>
+        <label class="check" data-key="pancreatite">
+          <input type="checkbox">
+          <span class="txt">Pancreatite prévia<span class="sub">critério de exclusão de estudo</span></span>
+        </label>
+        <label class="check" data-key="gastroparesia">
+          <input type="checkbox">
+          <span class="txt">Gastroparesia / distúrbio de motilidade GI<span class="sub">bula recomenda evitar</span></span>
+        </label>
+        <label class="check" data-key="anticoncepcional">
+          <input type="checkbox">
+          <span class="txt">Uso de anticoncepcional oral<span class="sub">paciente em idade fértil</span></span>
+        </label>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="result state-nao" id="result">
+    <span class="tag"><span class="dot"></span><span id="resultTag">Aguardando dados</span></span>
+    <h2 id="resultTitle">Preencha peso e altura</h2>
+    <p class="desc" id="resultDesc">O IMC e as comorbidades marcadas determinam o enquadramento abaixo.</p>
+    <ul class="reasons" id="resultReasons"></ul>
+  </div>
+
+  <footer>
+    Critério de bula (Anvisa, 2025): IMC ≥30, ou ≥27 com ≥1 comorbidade relacionada ao peso.<br>
+    Abaixo de 18 anos: sem aprovação regulatória — uso off-label, independentemente de comorbidade.<br>
+    Ferramenta de apoio — a decisão de prescrição é sempre médica e individualizada.
+  </footer>
+
+</div>
+
+<script>
+  const pesoEl = document.getElementById('peso');
+  const alturaEl = document.getElementById('altura');
+  const idadeEl = document.getElementById('idade');
+  const imcValueEl = document.getElementById('imcValue');
+  const imcClassEl = document.getElementById('imcClass');
+  const resultEl = document.getElementById('result');
+  const resultTag = document.getElementById('resultTag');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDesc = document.getElementById('resultDesc');
+  const resultReasons = document.getElementById('resultReasons');
+
+  function setupChecks(groupId, isContra){
+    document.querySelectorAll('#' + groupId + ' .check').forEach(label => {
+      const input = label.querySelector('input');
+      input.addEventListener('change', () => {
+        label.classList.toggle('checked', input.checked);
+        if(isContra) label.classList.toggle('contra', input.checked);
+        evaluate();
+      });
+    });
+  }
+  setupChecks('comorbGroup', false);
+  setupChecks('contraGroup', true);
+  setupChecks('atencaoGroup', false);
+
+  function getChecked(groupId){
+    const out = {};
+    document.querySelectorAll('#' + groupId + ' .check').forEach(label => {
+      out[label.dataset.key] = label.querySelector('input').checked;
+    });
+    return out;
+  }
+
+  function imcClassification(imc){
+    if(imc < 18.5) return 'baixo peso';
+    if(imc < 25) return 'eutrófico';
+    if(imc < 27) return 'sobrepeso';
+    if(imc < 30) return 'sobrepeso';
+    if(imc < 35) return 'obesidade I';
+    if(imc < 40) return 'obesidade II';
+    return 'obesidade III';
+  }
+
+  function setState(state, tag, title, desc, reasons){
+    resultEl.className = 'result state-' + state;
+    resultTag.textContent = tag;
+    resultTitle.textContent = title;
+    resultDesc.textContent = desc;
+    resultReasons.innerHTML = '';
+    reasons.forEach(r => {
+      const li = document.createElement('li');
+      li.textContent = r;
+      resultReasons.appendChild(li);
+    });
+  }
+
+  function evaluate(){
+    const peso = parseFloat((pesoEl.value || '').replace(',', '.'));
+    let altura = parseFloat((alturaEl.value || '').replace(',', '.'));
+    const idade = parseInt(idadeEl.value, 10);
+
+    // aceita altura em cm (ex.: 175) além de metros (ex.: 1,75)
+    if(altura > 3){
+      altura = altura / 100;
+    }
+
+    const comorb = getChecked('comorbGroup');
+    const contra = getChecked('contraGroup');
+    const atencao = getChecked('atencaoGroup');
+
+    const comorbList = Object.entries(comorb).filter(([k,v]) => v).map(([k]) => k);
+    const contraList = Object.entries(contra).filter(([k,v]) => v).map(([k]) => k);
+    const atencaoList = Object.entries(atencao).filter(([k,v]) => v).map(([k]) => k);
+    const contraLabels = {
+      alergia: 'alergia grave prévia (anafilaxia/angioedema) à tirzepatida ou excipientes',
+      cmt: 'histórico pessoal/familiar de carcinoma medular de tireoide',
+      nem2: 'NEM-2',
+      gestacao: 'gestação ou lactação'
+    };
+    const comorbLabels = {
+      has: 'HAS', dm2: 'DM2', prediabetes: 'pré-diabetes',
+      dislipidemia: 'dislipidemia', saos: 'apneia obstrutiva do sono', dcv: 'doença cardiovascular',
+      esteatose: 'esteatose hepática'
+    };
+    const atencaoLabels = {
+      hepatopatiaGrave: 'hepatopatia grave (Child-Pugh C) — a bula não exige ajuste de dose por função hepática; a cautela reflete apenas menor volume de dados nessa subpopulação',
+      renalAvancada: 'doença renal avançada/diálise — a bula não exige ajuste de dose por função renal; a cautela reflete apenas menor volume de dados em TFG muito baixa/diálise',
+      insulinaSulfo: 'uso concomitante de insulina/sulfonilureia — risco de hipoglicemia',
+      pancreatite: 'pancreatite prévia — critério de exclusão dos estudos clínicos (dados insuficientes), não contraindicação absoluta de bula; exige avaliação individualizada e monitoramento',
+      gastroparesia: 'gastroparesia grave — a bula recomenda não utilizar tirzepatida nesses pacientes (não é contraindicação formal, mas recomendação de precaução expressa em bula)',
+      anticoncepcional: 'uso de anticoncepcional oral em paciente de idade fértil — o retardo do esvaziamento gástrico pode reduzir a eficácia contraceptiva; recomendar método de barreira por 4 semanas após início do tratamento e após cada aumento de dose'
+    };
+
+    if(!peso || !altura || altura <= 0){
+      imcValueEl.innerHTML = '—';
+      imcClassEl.textContent = '';
+      setState('nao', 'Aguardando dados', 'Preencha peso e altura',
+        'O IMC e as comorbidades marcadas determinam o enquadramento abaixo.', []);
+      return;
+    }
+
+    const imc = peso / (altura * altura);
+    const imcRounded = imc.toFixed(1);
+    imcValueEl.innerHTML = imcRounded + '<span class="cls">' + imcClassification(imc) + '</span>';
+
+    // 1) Contraindicações formais sempre prevalecem
+    if(contraList.length > 0){
+      setState('contra', 'Contraindicado', 'Contraindicação formal presente',
+        'Independente do IMC ou das comorbidades, a presença de contraindicação absoluta impede a prescrição.',
+        contraList.map(k => contraLabels[k] + ' — contraindicação formal.'));
+      return;
+    }
+
+    let idosoFlag = false;
+    if(!isNaN(idade) && idade > 75){
+      idosoFlag = true;
+    }
+
+    // 2) Filtro etário — sem aprovação regulatória abaixo de 18 anos
+    if(!isNaN(idade) && idade < 18){
+      setState('nao', 'Não indicado', 'Uso off-label abaixo de 18 anos',
+        'Não há aprovação regulatória de tirzepatida para menores de 18 anos, seja para diabetes tipo 2 ou para controle de peso. O estudo SURPASS-PEDS avaliou eficácia/segurança em DM2 pediátrico, mas isso é dado de pesquisa — não indicação de bula.',
+        ['Idade ' + idade + ' anos — uso off-label independentemente de comorbidade (incluindo DM2), por ausência de indicação regulatória aprovada nessa faixa etária.']);
+      return;
+    }
+
+    const reasons = [];
+    const cautionReasons = [];
+    if(idosoFlag) cautionReasons.push('Idade ' + idade + ' anos — maior risco de efeitos adversos, ponderar individualmente.');
+    atencaoList.forEach(k => cautionReasons.push(atencaoLabels[k].charAt(0).toUpperCase() + atencaoLabels[k].slice(1) + '.'));
+    const hasCaution = cautionReasons.length > 0;
+
+    if(imc >= 30){
+      reasons.push('IMC ' + imcRounded + ' ≥ 30 — critério de obesidade, indicação por bula independe de comorbidade.');
+      if(comorbList.length){
+        reasons.push('Comorbidades presentes: ' + comorbList.map(k => comorbLabels[k]).join(', ') + '.');
+      }
+      if(hasCaution){
+        setState('criterio', 'Indicado com critério médico', 'Dentro do critério de IMC — fatores de atenção',
+          'IMC preenche o critério de bula, mas há fator de atenção que pede avaliação individualizada antes de prescrever.',
+          reasons.concat(cautionReasons));
+      } else {
+        setState('indicado', 'Indicado', 'Dentro do critério de bula',
+          'Preenche o critério de IMC para controle crônico do peso conforme aprovação Anvisa (2025).',
+          reasons);
+      }
+      return;
+    }
+
+    if(imc >= 27){
+      if(comorbList.length > 0){
+        reasons.push('IMC ' + imcRounded + ' (27–29,9) com comorbidade relacionada ao peso — preenche critério de bula.');
+        reasons.push('Comorbidades: ' + comorbList.map(k => comorbLabels[k]).join(', ') + '.');
+        if(hasCaution){
+          setState('criterio', 'Indicado com critério médico', 'Critério preenchido — fatores de atenção',
+            'IMC e comorbidade preenchem o critério de bula, mas há fator de atenção que pede avaliação individualizada.',
+            reasons.concat(cautionReasons));
+        } else {
+          setState('indicado', 'Indicado', 'Dentro do critério de bula',
+            'IMC ≥27 com pelo menos uma comorbidade relacionada ao peso — critério pleno conforme aprovação Anvisa (2025).',
+            reasons);
+        }
+      } else {
+        setState('criterio', 'Indicado com critério médico', 'IMC preenche, falta comorbidade documentada',
+          'IMC ≥27 sozinho não preenche o critério de bula — é necessária pelo menos uma comorbidade relacionada ao peso. Reavaliar história clínica ou considerar via off-label com justificativa.',
+          ['IMC ' + imcRounded + ' (27–29,9) sem comorbidade marcada.', 'Sem comorbidade, a indicação formal não se sustenta — checar se algo não foi marcado.']);
+      }
+      return;
+    }
+
+    if(imc >= 25){
+      if(comorbList.length > 0){
+        setState('criterio', 'Indicado com critério médico', 'Fora da bula — decisão individualizada',
+          'IMC entre 25 e 26,9 fica abaixo do corte formal (27), mesmo com comorbidade presente. Uso é off-label — cabe justificativa clínica documentada.',
+          ['IMC ' + imcRounded + ' — abaixo do corte de 27 kg/m² exigido pela bula.',
+           'Comorbidades presentes: ' + comorbList.map(k => comorbLabels[k]).join(', ') + '.',
+           'Prescrição fora do critério formal — avaliar risco-benefício e registrar racional em prontuário.']);
+      } else {
+        setState('nao', 'Não indicado', 'Abaixo do critério de bula, sem comorbidade',
+          'IMC entre 25 e 26,9 sem comorbidade relacionada ao peso não preenche nenhum critério, formal ou de exceção.',
+          ['IMC ' + imcRounded + ' — sobrepeso, mas abaixo do corte de 27.', 'Nenhuma comorbidade relacionada ao peso marcada.']);
+      }
+      return;
+    }
+
+    setState('nao', 'Não indicado', 'IMC abaixo da faixa de sobrepeso',
+      'IMC < 25 não se enquadra em nenhum critério de indicação para controle de peso, com ou sem comorbidade.',
+      ['IMC ' + imcRounded + ' — eutrófico ou baixo peso.']);
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', evaluate);
+  [pesoEl, alturaEl, idadeEl].forEach(el => el.addEventListener('keydown', e => {
+    if(e.key === 'Enter') evaluate();
+  }));
+  evaluate();
+</script>
+</body>
+</html>
